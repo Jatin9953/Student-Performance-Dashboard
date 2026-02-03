@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Dashboard | Academic Analytics</title>
+    <meta name="description" content="Interactive student performance dashboard for managing and analyzing academic records">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="bg-gradient"></div>
+    <div class="bg-pattern"></div>
+    
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo-icon">📊</div>
+                <div class="logo-text">
+                    <h1>Academic Analytics</h1>
+                    <p class="subtitle">Student Performance Dashboard</p>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-badge">
+                    <span class="stat-label">Total Records</span>
+                    <span class="stat-value" id="totalRecords">0</span>
+                </div>
+                <div class="stat-badge">
+                    <span class="stat-label">Study Group</span>
+                    <span class="stat-value" id="studyGroupCount">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-main">
+        <div class="dashboard-container">
+            
+            <!-- Control Panel -->
+            <section class="control-panel">
+                <h2 class="section-title">Control Panel</h2>
+                
+                <!-- Data Loader -->
+                <div class="control-card" data-card="loader">
+                    <div class="card-header">
+                        <h3>📁 Load Student Data</h3>
+                        <span class="card-status" id="loadStatus">Ready</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-description">Load sample student records or input your own data</p>
+                        <div class="button-group">
+                            <button class="btn btn-primary" id="loadSampleData">
+                                <span class="btn-icon">⚡</span>
+                                Load Sample Data
+                            </button>
+                            <button class="btn btn-secondary" id="loadCustomData">
+                                <span class="btn-icon">📄</span>
+                                Custom Input
+                            </button>
+                        </div>
+                        <div id="customDataInput" class="custom-input-section" style="display: none;">
+                            <textarea 
+                                id="customDataArea" 
+                                placeholder="Enter data in JSON format:
+[
+  {&quot;id&quot;: 1, &quot;name&quot;: &quot;Student Name&quot;, &quot;marks&quot;: 85, &quot;subject&quot;: &quot;Math&quot;},
+  ...
+]"
+                                rows="6"
+                            ></textarea>
+                            <div class="button-group">
+                                <button class="btn btn-small btn-primary" id="submitCustomData">Submit</button>
+                                <button class="btn btn-small btn-ghost" id="cancelCustomData">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search & Filter -->
+                <div class="control-card" data-card="search">
+                    <div class="card-header">
+                        <h3>🔍 Search & Filter</h3>
+                        <span class="card-status" id="searchStatus">—</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="search-box">
+                            <input 
+                                type="text" 
+                                id="searchInput" 
+                                placeholder="Search by student name..."
+                                disabled
+                            >
+                            <span class="search-icon">🔎</span>
+                        </div>
+                        <div class="filter-options">
+                            <label class="filter-label">
+                                <input type="checkbox" id="filterHighPerformers">
+                                <span class="checkbox-custom"></span>
+                                High Performers (≥80)
+                            </label>
+                            <label class="filter-label">
+                                <input type="checkbox" id="filterLowPerformers">
+                                <span class="checkbox-custom"></span>
+                                Need Support (<60)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Panel -->
+                <div class="control-card stats-card" data-card="stats">
+                    <div class="card-header">
+                        <h3>📈 Study Group Statistics</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-icon">👥</div>
+                                <div class="stat-details">
+                                    <span class="stat-number" id="groupSize">0</span>
+                                    <span class="stat-text">Members</span>
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-icon">📊</div>
+                                <div class="stat-details">
+                                    <span class="stat-number" id="groupAverage">—</span>
+                                    <span class="stat-text">Avg. Score</span>
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-icon">⭐</div>
+                                <div class="stat-details">
+                                    <span class="stat-number" id="groupHighest">—</span>
+                                    <span class="stat-text">Highest</span>
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-icon">📉</div>
+                                <div class="stat-details">
+                                    <span class="stat-number" id="groupLowest">—</span>
+                                    <span class="stat-text">Lowest</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="performance-indicator">
+                            <div class="indicator-label">Group Performance</div>
+                            <div class="indicator-bar">
+                                <div class="indicator-fill" id="performanceBar"></div>
+                                <span class="indicator-text" id="performanceText">No data</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="control-card" data-card="actions">
+                    <div class="card-header">
+                        <h3>⚙️ Quick Actions</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="action-buttons">
+                            <button class="btn btn-warning btn-block" id="clearStudyGroup" disabled>
+                                <span class="btn-icon">🗑️</span>
+                                Clear Study Group
+                            </button>
+                            <button class="btn btn-ghost btn-block" id="resetDashboard">
+                                <span class="btn-icon">🔄</span>
+                                Reset Dashboard
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Data Display Area -->
+            <section class="data-display">
+                
+                <!-- Student List -->
+                <div class="display-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Student Records</h2>
+                        <div class="panel-meta">
+                            <span id="displayedCount">0</span> students
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div id="studentList" class="student-list">
+                            <div class="empty-state">
+                                <div class="empty-icon">📚</div>
+                                <h3>No Data Loaded</h3>
+                                <p>Load sample data or input your own to get started</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Study Group -->
+                <div class="display-panel study-group-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Study Group</h2>
+                        <div class="panel-meta">
+                            <span id="studyGroupDisplay">0</span> members
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div id="studyGroupList" class="student-list study-group-list">
+                            <div class="empty-state">
+                                <div class="empty-icon">✨</div>
+                                <h3>Build Your Study Group</h3>
+                                <p>Add students from the left panel to form a study group</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner"></div>
+        <p>Processing data...</p>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
